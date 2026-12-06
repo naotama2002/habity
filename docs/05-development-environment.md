@@ -157,10 +157,10 @@ pnpm web
 
 ```bash
 # ローカル DB にマイグレーション適用
-supabase db push --local
+supabase db push
 
 # マイグレーション状態の確認
-supabase migration list --local
+supabase migration list
 ```
 
 詳細は [06-migration.md](./06-migration.md) を参照してください。

@@ -93,8 +93,8 @@ supabase stop
 
 # マイグレーション
 supabase migration new <name>       # 新規作成
-supabase db push --local            # ローカル適用
-supabase migration list --local     # 状態確認
+supabase db push            # ローカル適用
+supabase migration list     # 状態確認
 
 # 品質チェック
 pnpm lint

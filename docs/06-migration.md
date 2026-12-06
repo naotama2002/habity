@@ -18,8 +18,17 @@ Habity では Supabase CLI (`supabase migration`) を使ってデータベース
 | 環境 | マイグレーション適用方法 |
 |------|----------------------|
 | ローカル（起動時） | `supabase start` で自動適用 |
-| ローカル（追加分） | `supabase db push --local` で適用 |
-| リモート / Supabase Cloud | `supabase db push --db-url` で適用 |
+| ローカル（追加分） | `supabase db push` で適用 |
+| リモート / Supabase Cloud | `supabase db push --remote=<url>` で適用 |
+
+> [!WARNING]
+> **Supabase CLI 3 系を前提にしている。** 必ず mise が入れた版 (`mise exec -- supabase ...`) を使うこと。
+>
+> CLI 2 系では `supabase db push` の既定が**リンク済みプロジェクト**だった
+> (`--linked` が default true)。CLI 3 で既定がローカルに変わっている。
+> つまり CLI 2 で上表のコマンドを実行すると、**ローカルのつもりが本番に適用される**。
+>
+> なお CLI 3 では `--local` / `--db-url` も警告付きで動くが、v4 で削除される。
 
 ---
 
@@ -61,24 +70,24 @@ supabase migration new <名前>
 ### 2. ローカル DB への適用
 
 ```bash
-supabase db push --local
+supabase db push
 ```
 
 ### 3. リモート DB への適用
 
 ```bash
 # リモート DB に適用（接続文字列は環境に合わせて変更）
-supabase db push --db-url "postgresql://user:password@host:5432/database"
+supabase db push --remote="postgresql://user:password@host:5432/database"
 ```
 
 ### 4. マイグレーション状態の確認
 
 ```bash
 # ローカル
-supabase migration list --local
+supabase migration list
 
 # リモート
-supabase migration list --db-url "postgresql://user:password@host:5432/database"
+supabase migration list --remote="postgresql://user:password@host:5432/database"
 ```
 
 ### 5. ドライラン
@@ -193,7 +202,7 @@ supabase db shell -c "SELECT * FROM supabase_migrations.schema_migrations ORDER 
 手動で適用済みのマイグレーションを記録する場合:
 
 ```bash
-supabase migration repair --status applied <version> --local
+supabase migration repair --status applied <version>
 ```
 
 ### Supabase CLI のバージョンが合わない
