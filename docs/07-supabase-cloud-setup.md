@@ -63,13 +63,13 @@ Web App:           Supabase Cloud URL を参照
 DB_URL="postgresql://postgres.your-project:[PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres"
 
 # 既存マイグレーションを適用
-supabase db push --db-url "$DB_URL"
+supabase db push --remote="$DB_URL"
 ```
 
 ### 2-2. マイグレーション状態の確認
 
 ```bash
-supabase migration list --db-url "$DB_URL"
+supabase migration list --remote="$DB_URL"
 ```
 
 初回は `supabase_migrations` スキーマがないため、`supabase db push` が自動作成する。
@@ -190,8 +190,8 @@ Cloudflare Pages からのアクセスは問題なく動作する。
 
 ```bash
 # リモート DB のマイグレーション状態を確認
-supabase migration list --db-url "$DB_URL"
+supabase migration list --remote="$DB_URL"
 
 # 手動適用済みのマイグレーションを記録
-supabase migration repair --status applied <version> --db-url "$DB_URL"
+supabase migration repair --status applied <version> --remote="$DB_URL"
 ```
