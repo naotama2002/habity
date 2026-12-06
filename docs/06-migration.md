@@ -130,10 +130,27 @@ ALTER TABLE public.tags ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can manage own tags"
   ON public.tags FOR ALL
   USING (auth.uid() = user_id);
+
+-- Data API (supabase-js / PostgREST) からのアクセス権限
+GRANT SELECT ON public.tags TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.tags TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.tags TO service_role;
 ```
 
 - `IF NOT EXISTS` / `IF EXISTS` を使い、冪等性を意識する
 - RLS ポリシーも同じマイグレーションに含める
+- **`public` スキーマに作るテーブルには、同じマイグレーションで `GRANT` を必ず書く**
+  - 2026-10-30 以降、Supabase は新しいテーブルに Data API の権限を自動で付けない
+  - `GRANT` がないと、アプリから `permission denied` エラーになる（`supabase db reset` やプレビューブランチも同様）
+  - 行単位のアクセス制御は RLS で行う。`anon` に `SELECT` を付けても、RLS ポリシーが許さない行は見えない
+- **アプリから RPC で呼ぶ関数には `GRANT EXECUTE` を書く**
+  - Postgres の既定では `EXECUTE` が `PUBLIC` に付くため書かなくても動くが、
+    テーブルだけ明示して関数を既定任せにすると「新規 DB で動く」保証が中途半端になる
+  - `SECURITY INVOKER` の関数は呼び出し元の権限で動くので、
+    内部で使う補助関数にも `EXECUTE` が要る
+- **関数の引数を増やすときは `CREATE OR REPLACE` では置き換わらない**
+  - 引数リストが違うと別の関数として追加され、古い定義が DB に残り続ける
+  - 引数を変える場合は `DROP FUNCTION <旧シグネチャ>` を同じマイグレーションに書く
 - コメントで変更の意図を記述する
 
 ### ロールバック方針
