@@ -52,6 +52,18 @@ updates:
       - dependency-name: "react-native"
       - dependency-name: "react-native-*"
       - dependency-name: "@react-native/*"
+      # test-renderer は React の minor と対応版が決まっており、
+      # 単独で上げると満たせない peer を抱え込む。
+      #
+      #   test-renderer 1.2.x -> react-reconciler ~0.33 (peer react ^19.2.0)
+      #   test-renderer 1.3.x -> react-reconciler ~0.34 (peer react ^19.3.0)
+      #
+      # React は上記のとおり Expo SDK 管理なので 19.2 系で固定される。
+      # 実際 #119 / #120 は 1.3.1 を提案しており、取り込むと
+      # react-reconciler@0.34.0(react@19.2.3) という不整合になる
+      # (pnpm は警告も出さない)。
+      # React を上げるとき expo-sdk-sync と一緒に上げること。
+      - dependency-name: "test-renderer"
 
   - package-ecosystem: "github-actions"
     directory: "/"
