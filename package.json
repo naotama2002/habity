@@ -61,7 +61,7 @@
     "babel-plugin-module-resolver": "^5.0.3",
     "jest": "^30.5.2",
     "jest-expo": "~57.0.6",
-    "jsdom": "^20.0.3",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
     "sharp": "^0.35.6",
